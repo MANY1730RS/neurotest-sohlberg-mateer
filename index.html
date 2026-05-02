@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Neuropsicológica</title>
+<style>
+  :root {
+    --bg: #2C2C2C;
+    --surface: #1e1e1e;
+    --surface2: #252525;
+    --border: #3a3a3a;
+    --primary: #4A9EFF;
+    --text: #E0E0E0;
+    --text-muted: #888;
+    --danger: #FF5252;
+    --success: #4CAF50;
+    --warning: #FFC107;
+    --target-color: #4A9EFF;
+    --distractor-color: #FF5252;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .screen.active { display: flex; }
+
+  /* ── SETUP SCREEN ── */
+  #screen-setup {
+    justify-content: center;
+  }
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    width: 100%;
+    max-width: 520px;
+  }
+  .setup-card h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .setup-card .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--primary);
+  }
+  .form-group select option { background: var(--surface2); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { opacity: 0.88; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { opacity: 0.88; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-full { width: 100%; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── MENU SCREEN ── */
+  #screen-menu {
+    justify-content: center;
+  }
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    width: 100%;
+    max-width: 620px;
+  }
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+  .menu-header h2 { font-size: 1.3rem; font-weight: 700; }
+  .patient-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .patient-badge span { color: var(--primary); font-weight: 600; }
+
+  .level-list { display: flex; flex-direction: column; gap: 12px; }
+  .level-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .level-item.unlocked { cursor: pointer; }
+  .level-item.unlocked:hover { border-color: var(--primary); }
+  .level-item.completed { border-color: var(--success); }
+  .level-item.locked { opacity: 0.45; }
+
+  .level-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .level-icon.unlocked { background: rgba(74,158,255,0.15); color: var(--primary); }
+  .level-icon.completed { background: rgba(76,175,80,0.15); color: var(--success); }
+  .level-icon.locked { background: rgba(136,136,136,0.1); color: var(--text-muted); }
+
+  .level-info { flex: 1; }
+  .level-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 2px; }
+  .level-info p { font-size: 0.8rem; color: var(--text-muted); }
+  .level-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .level-status.unlocked { background: rgba(74,158,255,0.15); color: var(--primary); }
+  .level-status.completed { background: rgba(76,175,80,0.15); color: var(--success); }
+  .level-status.locked { background: rgba(136,136,136,0.1); color: var(--text-muted); }
+
+  .menu-footer {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+  }
+
+  /* ── GAME SCREEN ── */
+  #screen-game {
+    justify-content: center;
+    position: relative;
+  }
+  .game-hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+  }
+  .hud-left { display: flex; align-items: center; gap: 16px; }
+  .hud-level { font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+  .hud-trial { font-size: 0.85rem; color: var(--text-muted); }
+  .hud-mode {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(255,193,7,0.15);
+    color: var(--warning);
+    font-weight: 600;
+  }
+  .hud-mode.practice { background: rgba(255,193,7,0.15); color: var(--warning); }
+  .hud-mode.test { background: rgba(74,158,255,0.15); color: var(--primary); }
+
+  .stimulus-area {
+    width: 100%;
+    max-width: 600px;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 80px;
+    border-radius: 16px;
+    border: 3px solid transparent;
+    transition: border-color 0.15s;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .stimulus-area.feedback-correct { border-color: var(--success); }
+  .stimulus-area.feedback-error { border-color: var(--danger); }
+
+  /* ── FULLSCREEN STIMULUS AREA (Focalizada & Dividida) ── */
+  .stimulus-area-fullscreen {
+    position: fixed;
+    inset: 56px 0 0 0;
+    width: 100%;
+    height: calc(100vh - 56px);
+    max-width: none;
+    margin-top: 0;
+    border-radius: 0;
+    border: none;
+    background: var(--bg);
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    z-index: 10;
+    transition: background 0.15s;
+  }
+  .stimulus-area-fullscreen.feedback-correct { background: rgba(76,175,80,0.08); }
+  .stimulus-area-fullscreen.feedback-error { background: rgba(255,82,82,0.08); }
+
+  .floating-circle {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #FF5252;
+    box-shadow: 0 0 32px rgba(255,82,82,0.5);
+    cursor: pointer;
+    transition: opacity 0.05s;
+  }
+
+  .floating-fixation {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    pointer-events: none;
+  }
+
+  /* ── D2 TEST ── */
+  .d2-container {
+    width: 100%;
+    max-width: 900px;
+    margin-top: 70px;
+    padding: 0 16px 40px;
+    overflow-y: auto;
+    max-height: calc(100vh - 80px);
+  }
+  .d2-instructions-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .d2-timer-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .d2-timer-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--warning);
+    min-width: 48px;
+  }
+  .d2-progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .d2-progress-fill {
+    height: 100%;
+    background: var(--warning);
+    border-radius: 3px;
+    transition: width 1s linear;
+  }
+  .d2-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .d2-item {
+    width: 36px;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    transition: background 0.1s, border-color 0.1s;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .d2-item:hover { background: rgba(255,255,255,0.05); }
+  .d2-item.marked {
+    background: rgba(74,158,255,0.15);
+    border-color: var(--primary);
+  }
+  .d2-item.marked.wrong {
+    background: rgba(255,82,82,0.15);
+    border-color: var(--danger);
+  }
+  .d2-slash {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--primary);
+    pointer-events: none;
+    line-height: 1;
+    opacity: 0.9;
+  }
+  .d2-item.marked.wrong .d2-slash {
+    color: var(--danger);
+  }
+  .d2-letter {
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    line-height: 1;
+    color: var(--text);
+  }
+  .d2-dashes {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-top: 2px;
+    height: 10px;
+  }
+
+  /* ── TRAIL MAKING (MoCA) ── */
+  .trail-container {
+    position: fixed;
+    inset: 56px 0 0 0;
+    width: 100%;
+    height: calc(100vh - 56px);
+    background: var(--bg);
+    overflow: hidden;
+    cursor: default;
+  }
+  .trail-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .trail-node {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none;
+    z-index: 5;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .trail-node:hover { background: rgba(74,158,255,0.1); border-color: var(--primary); }
+  .trail-node.active { border-color: var(--primary); background: rgba(74,158,255,0.2); }
+  .trail-node.completed { background: rgba(76,175,80,0.2); border-color: var(--success); color: var(--success); }
+  .trail-node.error-node { background: rgba(255,82,82,0.2); border-color: var(--danger); color: var(--danger); }
+  .trail-instructions {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  .trail-next-hint {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    color: var(--primary);
+    font-weight: 600;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  /* ── DUAL TASK (Dividida) ── */
+  .dual-shape {
+    position: absolute;
+    pointer-events: auto;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+
+  /* ── AUDIO COUNT INPUT ── */
+  .audio-count-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 400;
+    padding: 24px;
+  }
+  .audio-count-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .audio-count-card h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .audio-count-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .audio-count-input {
+    width: 120px;
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px;
+    outline: none;
+    margin-bottom: 24px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .audio-count-input:focus { border-color: var(--primary); }
+
+  .fixation-cross {
+    font-size: 3rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .stimulus-letter {
+    font-size: 8rem;
+    font-weight: 900;
+    line-height: 1;
+    font-family: 'Courier New', monospace;
+    transition: color 0.05s;
+  }
+
+  .stimulus-svg {
+    display: block;
+  }
+
+  .instruction-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 24px;
+  }
+  .instruction-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+  }
+  .instruction-card h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .instruction-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .instruction-card .highlight {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .instruction-card .target-demo {
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .instruction-card .btn { margin-top: 24px; }
+
+  /* ── REPORT SCREEN ── */
+  #screen-report {
+    justify-content: flex-start;
+    padding-bottom: 60px;
+  }
+  .report-container {
+    width: 100%;
+    max-width: 760px;
+    margin-top: 24px;
+  }
+  .report-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .report-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .report-header .report-meta {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .metric-card .metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .metric-card .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .metric-card.good .metric-value { color: var(--success); }
+  .metric-card.warn .metric-value { color: var(--warning); }
+  .metric-card.bad .metric-value { color: var(--danger); }
+  .metric-card.neutral .metric-value { color: var(--primary); }
+
+  .verdict-card {
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .verdict-card.pass {
+    background: rgba(76,175,80,0.1);
+    border: 1px solid rgba(76,175,80,0.3);
+  }
+  .verdict-card.fail {
+    background: rgba(255,82,82,0.1);
+    border: 1px solid rgba(255,82,82,0.3);
+  }
+  .verdict-icon { font-size: 2rem; }
+  .verdict-text h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .verdict-text p { font-size: 0.85rem; color: var(--text-muted); }
+
+  .report-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .report-section-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .report-section-header:hover { background: rgba(255,255,255,0.03); }
+  .report-section-header h4 { font-size: 0.9rem; font-weight: 600; }
+  .report-section-header .toggle-icon {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .report-section-header.open .toggle-icon { transform: rotate(180deg); }
+  .report-section-body {
+    display: none;
+    padding: 0 20px 20px;
+  }
+  .report-section-body.open { display: block; }
+
+  .trial-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .trial-table th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+  .trial-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(58,58,58,0.5);
+    color: var(--text);
+  }
+  .trial-table tr:last-child td { border-bottom: none; }
+  .trial-table .error-cell { color: var(--danger); font-weight: 600; }
+  .trial-table .ok-cell { color: var(--success); }
+  .trial-table .target-cell { color: var(--primary); }
+
+  .observations-area {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+  .observations-area:focus { border-color: var(--primary); }
+
+  .report-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  /* ── COUNTDOWN ── */
+  .countdown-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .countdown-number {
+    font-size: 6rem;
+    font-weight: 900;
+    color: var(--primary);
+    animation: pulse 1s ease-in-out;
+  }
+  .countdown-label {
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+  @keyframes pulse {
+    0% { transform: scale(1.3); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── MISC ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tag-none { background: rgba(76,175,80,0.15); color: var(--success); }
+  .tag-omission { background: rgba(255,193,7,0.15); color: var(--warning); }
+  .tag-commission { background: rgba(255,82,82,0.15); color: var(--danger); }
+
+  @media (max-width: 480px) {
+    .setup-card, .menu-card { padding: 24px 20px; }
+    .stimulus-letter { font-size: 5rem; }
+    .stimulus-area { height: 300px; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 1: SETUP
+══════════════════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-card">
+    <h1>Evaluación de Atención</h1>
+    <p class="subtitle">Evaluación Neuropsicológica · Modelo Sohlberg &amp; Mateer</p>
+
+    <div class="form-group">
+      <label for="patient-id">ID del Paciente</label>
+      <input type="text" id="patient-id" placeholder="Ej: P-2026-001" autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label for="isi-select">ISI (Intervalo Entre Estímulos)</label>
+      <select id="isi-select">
+        <option value="1000">1 segundo</option>
+        <option value="2000" selected>2 segundos</option>
+        <option value="3000">3 segundos</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="stimulus-mode">Modalidad de Estímulo</label>
+      <select id="stimulus-mode">
+        <option value="both">Visual + Audio</option>
+        <option value="visual">Visual</option>
+        <option value="audio">Audio</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="env-condition">Condición Ambiental</label>
+      <select id="env-condition">
+        <option value="optimal">Óptima</option>
+        <option value="noise">Con Ruido</option>
+        <option value="fatigue">Fatiga</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn btn-primary btn-full" id="btn-start-setup">
+      Iniciar Evaluación →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 2: LEVEL MENU
+══════════════════════════════════════════════════════════ -->
+<div id="screen-menu" class="screen">
+  <div class="menu-card">
+    <div class="menu-header">
+      <h2>Seleccionar Nivel</h2>
+      <div class="patient-badge">Paciente: <span id="menu-patient-id">—</span></div>
+    </div>
+
+    <div class="level-list" id="level-list">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="menu-footer">
+      <button class="btn btn-outline" id="btn-menu-back">← Configuración</button>
+      <button class="btn btn-primary" id="btn-export-session" style="margin-left:auto">
+        ⬇ Exportar Sesión
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 3: GAME
+══════════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+  <div class="game-hud">
+    <div class="hud-left">
+      <span class="hud-level" id="hud-level-name">—</span>
+      <span class="hud-trial" id="hud-trial-counter">Ensayo 0 / 0</span>
+    </div>
+    <span class="hud-mode" id="hud-mode-badge">PRÁCTICA</span>
+  </div>
+
+  <div class="stimulus-area" id="stimulus-area">
+    <span class="fixation-cross" id="fixation-cross">+</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 4: REPORT
+══════════════════════════════════════════════════════════ -->
+<div id="screen-report" class="screen">
+  <div class="report-container" id="report-container">
+    <!-- Populated by ReportGenerator -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     INSTRUCTION OVERLAY (reused)
+══════════════════════════════════════════════════════════ -->
+<div class="instruction-overlay" id="instruction-overlay" style="display:none">
+  <div class="instruction-card" id="instruction-card">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     AUDIO COUNT OVERLAY (Dividida)
+══════════════════════════════════════════════════════════ -->
+<div class="audio-count-overlay" id="audio-count-overlay" style="display:none">
+  <div class="audio-count-card">
+    <h2>🔊 ¿Cuántos sonidos escuchaste?</h2>
+    <p>Durante la prueba sonó un tono cada vez que apareció el círculo rojo.<br>
+       Ingresa cuántas veces crees que lo escuchaste.</p>
+    <input type="number" class="audio-count-input" id="audio-count-input" min="0" max="99" placeholder="0">
+    <button class="btn btn-primary btn-full" id="btn-audio-count-submit">Confirmar respuesta</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     COUNTDOWN OVERLAY
+══════════════════════════════════════════════════════════ -->
+<div class="countdown-overlay" id="countdown-overlay" style="display:none">
+  <div class="countdown-number" id="countdown-number">3</div>
+  <div class="countdown-label">Prepárate…</div>
+</div>
+
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════
+   METRICS MODULE
+   Real-time statistical calculations
+═══════════════════════════════════════════════════════════════ */
+class MetricsModule {
+  static mean(values) {
+    if (!values.length) return 0;
+    return values.reduce((a, b) => a + b, 0) / values.length;
+  }
+
+  static stddev(values) {
+    if (values.length < 2) return 0;
+    const mu = MetricsModule.mean(values);
+    const variance = values.reduce((sum, x) => sum + Math.pow(x - mu, 2), 0) / values.length;
+    return Math.sqrt(variance);
+  }
+
+  static compute(trials) {
+    const hits = trials.filter(t => t.is_target && t.error_type === 'none' && t.reaction_time_ms !== null);
+    const rts = hits.map(t => t.reaction_time_ms);
+    const omissions = trials.filter(t => t.is_target && t.error_type === 'omission').length;
+    const commissions = trials.filter(t => !t.is_target && t.error_type === 'commission').length;
+    const totalTargets = trials.filter(t => t.is_target).length;
+    const totalDistractors = trials.filter(t => !t.is_target).length;
+    const totalErrors = omissions + commissions;
+    const totalTrials = trials.length;
+    const errorRate = totalTrials > 0 ? (totalErrors / totalTrials) * 100 : 0;
+
+    return {
+      meanRT: MetricsModule.mean(rts),
+      stddevRT: MetricsModule.stddev(rts),
+      omissions,
+      commissions,
+      totalTargets,
+      totalDistractors,
+      totalErrors,
+      errorRate,
+      hitCount: hits.length,
+      rts
+    };
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DATA LOGGER
+   Logs every trial as a JSON object
+═══════════════════════════════════════════════════════════════ */
+class DataLogger {
+  constructor() {
+    this.trials = [];
+    this.trialCounter = 0;
+    this.sessionStart = new Date().toISOString();
+  }
+
+  log(entry) {
+    this.trialCounter++;
+    const record = {
+      trial_id: this.trialCounter,
+      level: entry.level || 'unknown',
+      stimulus_type: entry.stimulus_type || 'visual_letter',
+      is_target: entry.is_target || false,
+      reaction_time_ms: entry.reaction_time_ms !== undefined ? entry.reaction_time_ms : null,
+      error_type: entry.error_type || 'none',
+      timestamp: performance.now()
+    };
+    // Preserve any extra fields (d2_hits, trail_errors, audio_expected, etc.)
+    const reserved = new Set(['level','stimulus_type','is_target','reaction_time_ms','error_type']);
+    Object.keys(entry).forEach(k => {
+      if (!reserved.has(k)) record[k] = entry[k];
+    });
+    this.trials.push(record);
+    return record;
+  }
+
+  getTrialsForLevel(levelName) {
+    return this.trials.filter(t => t.level === levelName);
+  }
+
+  exportSession(config) {
+    return {
+      session_id: 'NT4-' + Date.now(),
+      session_start: this.sessionStart,
+      session_end: new Date().toISOString(),
+      config: config,
+      trials: this.trials
+    };
+  }
+
+  reset() {
+    this.trials = [];
+    this.trialCounter = 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STIMULUS ENGINE
+   Renders visual stimuli and handles Web Audio API
+═══════════════════════════════════════════════════════════════ */
+class StimulusEngine {
+  constructor() {
+    this.audioCtx = null;
+    this.targetBuffer = null;
+    this.distractorBuffer = null;
+    // Do NOT init audio here — browsers block AudioContext before user gesture
+  }
+
+  // Call this on the first user interaction (button press)
+  async ensureAudio() {
+    if (this.audioCtx) {
+      // Already created — just make sure it's running
+      if (this.audioCtx.state === 'suspended') {
+        await this.audioCtx.resume();
+      }
+      return;
+    }
+    try {
+      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Resume immediately — we're inside a user gesture here
+      if (this.audioCtx.state === 'suspended') {
+        await this.audioCtx.resume();
+      }
+      // Generate buffers after context is running
+      this.targetBuffer    = this._generateTone(1000, 0.06);  // 60ms, 1kHz
+      this.distractorBuffer = this._generateTone(400,  0.06); // 60ms, 400Hz
+    } catch (e) {
+      console.warn('Web Audio API not available:', e);
+    }
+  }
+
+  _generateTone(frequency, duration) {
+    if (!this.audioCtx) return null;
+    const sampleRate = this.audioCtx.sampleRate;
+    const numSamples = Math.floor(sampleRate * duration);
+    const buffer = this.audioCtx.createBuffer(1, numSamples, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      // Smooth attack (10ms) and release (20ms) to avoid clicks
+      const attack  = Math.min(1, t / 0.01);
+      const release = Math.min(1, (duration - t) / 0.02);
+      const envelope = attack * release;
+      data[i] = Math.sin(2 * Math.PI * frequency * t) * 0.75 * envelope;
+    }
+    return buffer;
+  }
+
+  playTone(isTarget) {
+    if (!this.audioCtx || this.audioCtx.state !== 'running') return;
+    const buffer = isTarget ? this.targetBuffer : this.distractorBuffer;
+    if (!buffer) return;
+    try {
+      const source = this.audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.audioCtx.destination);
+      source.start(0);
+    } catch (e) {
+      console.warn('Audio playback error:', e);
+    }
+  }
+
+  // Legacy alias kept for compatibility
+  resumeAudio() {
+    if (this.audioCtx && this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume();
+    }
+  }
+
+  renderFixation(container) {
+    container.innerHTML = '<span class="fixation-cross">+</span>';
+  }
+
+  renderCircle(container, color) {
+    container.innerHTML = `
+      <svg class="stimulus-svg" width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="70" fill="${color}" />
+      </svg>`;
+  }
+
+  renderLetter(container, letter, color) {
+    container.innerHTML = `<span class="stimulus-letter" style="color:${color}">${letter}</span>`;
+  }
+
+  renderBlank(container) {
+    container.innerHTML = '';
+  }
+
+  flashFeedback(container, correct) {
+    const cls = correct ? 'feedback-correct' : 'feedback-error';
+    container.classList.add(cls);
+    setTimeout(() => container.classList.remove(cls), 300);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE CONTROLLER
+   Hierarchical state machine controlling level access
+═══════════════════════════════════════════════════════════════ */
+class StateController {
+  constructor() {
+    this.levels = [
+      { id: 'Focalizada', name: 'Atención Focalizada', paradigm: 'SimpleRT',
+        description: '8 ensayos · Círculo en posición aleatoria · Pantalla completa', icon: '●',
+        status: 'unlocked', result: null },
+      { id: 'Sostenida', name: 'Atención Sostenida', paradigm: 'CPT',
+        description: '20 ensayos · Prueba de Rendimiento Continuo', icon: '◆',
+        status: 'unlocked', result: null },
+      { id: 'Selectiva', name: 'Atención Selectiva', paradigm: 'Test d2',
+        description: 'Tachado de letras · 4 filas · 20 seg/fila', icon: '▲',
+        status: 'unlocked', result: null },
+      { id: 'Alternante', name: 'Atención Alternante', paradigm: 'Trail Making MoCA',
+        description: 'Unir 1-A, 2-B, 3-C, 4-D, 5-E en orden', icon: '⬡',
+        status: 'unlocked', result: null },
+      { id: 'Dividida', name: 'Atención Dividida', paradigm: 'Dual-Task',
+        description: 'Círculo + formas distractoras + conteo de sonidos', icon: '⊕',
+        status: 'unlocked', result: null }
+    ];
+    this.currentLevelIndex = -1;
+  }
+
+  getLevelById(id) {
+    return this.levels.find(l => l.id === id);
+  }
+
+  setResult(levelId, metrics) {
+    const level = this.getLevelById(levelId);
+    if (!level) return;
+    const passed = metrics.errorRate <= 30;
+    level.result = { metrics, passed };
+    level.status = 'completed';
+    // No unlock logic — all levels are always accessible
+  }
+
+  canAccess(levelId) {
+    const level = this.getLevelById(levelId);
+    return level != null; // always accessible
+  }
+
+  allCompleted() {
+    return this.levels.every(l => l.status === 'completed');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REPORT GENERATOR
+   Computes statistics and renders the report
+═══════════════════════════════════════════════════════════════ */
+class ReportGenerator {
+  constructor(dataLogger, stateController) {
+    this.logger = dataLogger;
+    this.state = stateController;
+  }
+
+  render(levelId, config, onBack, onNext) {
+    const trials = this.logger.getTrialsForLevel(levelId);
+    const metrics = MetricsModule.compute(trials);
+    const level = this.state.getLevelById(levelId);
+    const passed = metrics.errorRate <= 30;
+
+    const container = document.getElementById('report-container');
+    const nextLevel = this.state.levels[this.state.levels.indexOf(level) + 1];
+    const hasNext = nextLevel && nextLevel.status === 'unlocked';
+
+    // ── Special report: d2 ──────────────────────────────────
+    if (levelId === 'Selectiva') {
+      const d2Trial = trials.find(t => t.stimulus_type === 'd2_test') || {};
+      const hits = d2Trial.d2_hits || 0;
+      const misses = d2Trial.d2_misses || 0;
+      const fa = d2Trial.d2_false_alarms || 0;
+      const totalProcessed = hits + misses + fa;
+      const d2Score = hits - fa; // TN score
+      const d2Passed = fa <= 10 && misses <= 15;
+
+      container.innerHTML = `
+        <div class="report-header">
+          <h2>Informe: ${level.name} — Test d2</h2>
+          <div class="report-meta">Paciente: ${config.patientId || '—'} · Paradigma: Test d2 · 4 filas × 20s</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card ${hits > 30 ? 'good' : hits > 15 ? 'warn' : 'bad'}">
+            <div class="metric-value">${hits}</div><div class="metric-label">Aciertos (TA)</div>
+          </div>
+          <div class="metric-card ${misses === 0 ? 'good' : misses <= 10 ? 'warn' : 'bad'}">
+            <div class="metric-value">${misses}</div><div class="metric-label">Omisiones (E1)</div>
+          </div>
+          <div class="metric-card ${fa === 0 ? 'good' : fa <= 5 ? 'warn' : 'bad'}">
+            <div class="metric-value">${fa}</div><div class="metric-label">Falsas Alarmas (E2)</div>
+          </div>
+          <div class="metric-card neutral">
+            <div class="metric-value">${totalProcessed}</div><div class="metric-label">Total Procesados</div>
+          </div>
+          <div class="metric-card ${d2Score > 25 ? 'good' : d2Score > 10 ? 'warn' : 'bad'}">
+            <div class="metric-value">${d2Score}</div><div class="metric-label">Puntuación Neta (TA−E2)</div>
+          </div>
+        </div>
+        <div class="verdict-card ${d2Passed ? 'pass' : 'fail'}">
+          <div class="verdict-icon">${d2Passed ? '✅' : '❌'}</div>
+          <div class="verdict-text">
+            <h3>${d2Passed ? 'Nivel Superado' : 'Nivel No Superado'}</h3>
+            <p>${d2Passed ? (hasNext ? 'Rendimiento adecuado. Siguiente nivel desbloqueado.' : 'Evaluación completada.')
+              : 'Exceso de errores. El siguiente nivel permanece bloqueado.'}</p>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="report-section-header" id="toggle-obs"><h4>📝 Observaciones Clínicas</h4><span class="toggle-icon">▼</span></div>
+          <div class="report-section-body" id="body-obs">
+            <textarea class="observations-area" id="clinician-notes" placeholder="Observaciones…"></textarea>
+          </div>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-outline" id="btn-report-back">← Menú</button>
+          ${hasNext ? `<button class="btn btn-primary" id="btn-report-next">Siguiente Nivel →</button>` : ''}
+          <button class="btn btn-outline" id="btn-report-export" style="margin-left:auto">⬇ Exportar JSON</button>
+        </div>`;
+
+      this._bindReportButtons(hasNext, onBack, onNext);
+      return;
+    }
+
+    // ── Special report: Trail Making ────────────────────────
+    if (levelId === 'Alternante') {
+      const trailTrial = trials.find(t => t.stimulus_type === 'trail_making') || {};
+      const trailTime = trailTrial.trail_time_ms || null;
+      const trailErrors = trailTrial.trail_errors || 0;
+      const trailPassed = trailErrors <= 2;
+
+      container.innerHTML = `
+        <div class="report-header">
+          <h2>Informe: ${level.name} — Trail Making MoCA</h2>
+          <div class="report-meta">Paciente: ${config.patientId || '—'} · Secuencia: 1-A-2-B-3-C-4-D-5-E</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card neutral">
+            <div class="metric-value">${trailTime ? (trailTime / 1000).toFixed(2) + 's' : '—'}</div>
+            <div class="metric-label">Tiempo Total</div>
+          </div>
+          <div class="metric-card ${trailErrors === 0 ? 'good' : trailErrors <= 2 ? 'warn' : 'bad'}">
+            <div class="metric-value">${trailErrors}</div>
+            <div class="metric-label">Errores de Secuencia</div>
+          </div>
+          <div class="metric-card ${trailPassed ? 'good' : 'bad'}">
+            <div class="metric-value">${trailPassed ? '1/1' : '0/1'}</div>
+            <div class="metric-label">Puntuación MoCA</div>
+          </div>
+        </div>
+        <div class="verdict-card ${trailPassed ? 'pass' : 'fail'}">
+          <div class="verdict-icon">${trailPassed ? '✅' : '❌'}</div>
+          <div class="verdict-text">
+            <h3>${trailPassed ? 'Nivel Superado' : 'Nivel No Superado'}</h3>
+            <p>${trailPassed
+              ? (hasNext ? `${trailErrors} error(es). Flexibilidad cognitiva adecuada. Siguiente nivel desbloqueado.`
+                         : `${trailErrors} error(es). Evaluación completada.`)
+              : `${trailErrors} errores de secuencia. Dificultad en alternancia cognitiva.`}</p>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="report-section-header" id="toggle-obs"><h4>📝 Observaciones Clínicas</h4><span class="toggle-icon">▼</span></div>
+          <div class="report-section-body" id="body-obs">
+            <textarea class="observations-area" id="clinician-notes" placeholder="Observaciones…"></textarea>
+          </div>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-outline" id="btn-report-back">← Menú</button>
+          ${hasNext ? `<button class="btn btn-primary" id="btn-report-next">Siguiente Nivel →</button>` : ''}
+          <button class="btn btn-outline" id="btn-report-export" style="margin-left:auto">⬇ Exportar JSON</button>
+        </div>`;
+
+      this._bindReportButtons(hasNext, onBack, onNext);
+      return;
+    }
+
+    // ── Special report: Dual Task ───────────────────────────
+    if (levelId === 'Dividida') {
+      const audioTrial = trials.find(t => t.stimulus_type === 'audio_count') || {};
+      const audioExpected = audioTrial.audio_expected ?? '—';
+      const audioReported = audioTrial.audio_reported ?? '—';
+      const audioCorrect = audioTrial.audio_correct;
+      const visualTrials = trials.filter(t => t.stimulus_type === 'dual_task_circle' || t.stimulus_type === 'dual_task_distractor' || t.stimulus_type === 'dual_task_background');
+      const visualMetrics = MetricsModule.compute(visualTrials);
+      const dualPassed = audioCorrect && visualMetrics.errorRate <= 40;
+
+      container.innerHTML = `
+        <div class="report-header">
+          <h2>Informe: ${level.name} — Dual Task</h2>
+          <div class="report-meta">Paciente: ${config.patientId || '—'} · Tarea visual + conteo auditivo</div>
+        </div>
+        <div style="margin-bottom:16px">
+          <h3 style="font-size:0.9rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px">Tarea Visual (Círculo Rojo)</h3>
+          <div class="metrics-grid">
+            <div class="metric-card neutral">
+              <div class="metric-value">${visualMetrics.meanRT > 0 ? visualMetrics.meanRT.toFixed(1) : '—'}</div>
+              <div class="metric-label">μ RT (ms)</div>
+            </div>
+            <div class="metric-card ${visualMetrics.omissions === 0 ? 'good' : 'warn'}">
+              <div class="metric-value">${visualMetrics.omissions}</div><div class="metric-label">Omisiones</div>
+            </div>
+            <div class="metric-card ${visualMetrics.commissions === 0 ? 'good' : 'warn'}">
+              <div class="metric-value">${visualMetrics.commissions}</div><div class="metric-label">Comisiones</div>
+            </div>
+            <div class="metric-card ${visualMetrics.errorRate <= 20 ? 'good' : visualMetrics.errorRate <= 40 ? 'warn' : 'bad'}">
+              <div class="metric-value">${visualMetrics.errorRate.toFixed(1)}%</div><div class="metric-label">Tasa de Error</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px">
+          <h3 style="font-size:0.9rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px">Tarea Auditiva (Conteo de Sonidos)</h3>
+          <div class="metrics-grid">
+            <div class="metric-card neutral">
+              <div class="metric-value">${audioExpected}</div><div class="metric-label">Sonidos Reales</div>
+            </div>
+            <div class="metric-card neutral">
+              <div class="metric-value">${audioReported}</div><div class="metric-label">Respuesta Paciente</div>
+            </div>
+            <div class="metric-card ${audioCorrect ? 'good' : 'bad'}">
+              <div class="metric-value">${audioCorrect ? '✓' : '✗'}</div>
+              <div class="metric-label">${audioCorrect ? 'Correcto' : 'Incorrecto'}</div>
+            </div>
+          </div>
+        </div>
+        <div class="verdict-card ${dualPassed ? 'pass' : 'fail'}">
+          <div class="verdict-icon">${dualPassed ? '✅' : '❌'}</div>
+          <div class="verdict-text">
+            <h3>${dualPassed ? 'Nivel Superado' : 'Nivel No Superado'}</h3>
+            <p>${dualPassed
+              ? 'Capacidad de atención dividida adecuada en ambas tareas.'
+              : `Dificultad en atención dividida. ${!audioCorrect ? 'Conteo auditivo incorrecto. ' : ''}${visualMetrics.errorRate > 40 ? 'Tasa de error visual elevada.' : ''}`}</p>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="report-section-header" id="toggle-obs"><h4>📝 Observaciones Clínicas</h4><span class="toggle-icon">▼</span></div>
+          <div class="report-section-body" id="body-obs">
+            <textarea class="observations-area" id="clinician-notes" placeholder="Observaciones…"></textarea>
+          </div>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-outline" id="btn-report-back">← Menú</button>
+          <button class="btn btn-outline" id="btn-report-export" style="margin-left:auto">⬇ Exportar JSON</button>
+        </div>`;
+
+      this._bindReportButtons(false, onBack, onNext);
+      return;
+    }
+
+    // ── Standard report (Focalizada, Sostenida) ─────────────
+    container.innerHTML = `
+      <div class="report-header">
+        <h2>Informe: ${level.name}</h2>
+        <div class="report-meta">
+          Paciente: ${config.patientId || '—'} &nbsp;·&nbsp;
+          Paradigma: ${level.paradigm} &nbsp;·&nbsp;
+          ISI: ${config.isi / 1000}s &nbsp;·&nbsp;
+          Modalidad: ${config.stimulusMode} &nbsp;·&nbsp;
+          Condición: ${config.envCondition}
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card neutral">
+          <div class="metric-value">${metrics.meanRT > 0 ? metrics.meanRT.toFixed(1) : '—'}</div>
+          <div class="metric-label">μ RT (ms)</div>
+        </div>
+        <div class="metric-card neutral">
+          <div class="metric-value">${metrics.stddevRT > 0 ? metrics.stddevRT.toFixed(1) : '—'}</div>
+          <div class="metric-label">σ Variabilidad (ms)</div>
+        </div>
+        <div class="metric-card ${metrics.omissions === 0 ? 'good' : metrics.omissions <= 2 ? 'warn' : 'bad'}">
+          <div class="metric-value">${metrics.omissions}</div>
+          <div class="metric-label">Omisiones</div>
+        </div>
+        <div class="metric-card ${metrics.commissions === 0 ? 'good' : metrics.commissions <= 2 ? 'warn' : 'bad'}">
+          <div class="metric-value">${metrics.commissions}</div>
+          <div class="metric-label">Comisiones</div>
+        </div>
+        <div class="metric-card ${metrics.errorRate <= 15 ? 'good' : metrics.errorRate <= 30 ? 'warn' : 'bad'}">
+          <div class="metric-value">${metrics.errorRate.toFixed(1)}%</div>
+          <div class="metric-label">Tasa de Error</div>
+        </div>
+        <div class="metric-card ${metrics.hitCount > 0 ? 'good' : 'warn'}">
+          <div class="metric-value">${metrics.hitCount}</div>
+          <div class="metric-label">Aciertos</div>
+        </div>
+      </div>
+
+      <div class="verdict-card ${passed ? 'pass' : 'fail'}">
+        <div class="verdict-icon">${passed ? '✅' : '❌'}</div>
+        <div class="verdict-text">
+          <h3>${passed ? 'Nivel Superado' : 'Nivel No Superado'}</h3>
+          <p>${passed
+            ? (hasNext ? `Tasa de error ${metrics.errorRate.toFixed(1)}% ≤ 30%. El siguiente nivel ha sido desbloqueado.`
+                       : `Tasa de error ${metrics.errorRate.toFixed(1)}% ≤ 30%. Evaluación completada.`)
+            : `Tasa de error ${metrics.errorRate.toFixed(1)}% > 30%. El siguiente nivel permanece bloqueado.`
+          }</p>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-header" id="toggle-trials">
+          <h4>📋 Registro de Ensayos (${trials.length} ensayos)</h4>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="report-section-body" id="body-trials">
+          <table class="trial-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Estímulo</th><th>Objetivo</th><th>RT (ms)</th><th>Error</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${trials.map(t => `
+                <tr>
+                  <td>${t.trial_id}</td>
+                  <td>${t.stimulus_type}</td>
+                  <td class="${t.is_target ? 'target-cell' : ''}">${t.is_target ? 'Sí' : 'No'}</td>
+                  <td>${t.reaction_time_ms !== null ? t.reaction_time_ms.toFixed(1) : '—'}</td>
+                  <td><span class="tag tag-${t.error_type}">${t.error_type}</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-header" id="toggle-obs">
+          <h4>📝 Observaciones Clínicas</h4>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="report-section-body" id="body-obs">
+          <textarea class="observations-area" id="clinician-notes"
+            placeholder="Registre aquí sus observaciones clínicas sobre el desempeño del paciente…"></textarea>
+        </div>
+      </div>
+
+      <div class="report-actions">
+        <button class="btn btn-outline" id="btn-report-back">← Menú</button>
+        ${hasNext ? `<button class="btn btn-primary" id="btn-report-next">Siguiente Nivel →</button>` : ''}
+        <button class="btn btn-outline" id="btn-report-export" style="margin-left:auto">⬇ Exportar JSON</button>
+      </div>
+    `;
+
+    // Toggle sections
+    const toggleTrials = document.getElementById('toggle-trials');
+    if (toggleTrials) {
+      toggleTrials.addEventListener('click', () => {
+        toggleTrials.classList.toggle('open');
+        document.getElementById('body-trials').classList.toggle('open');
+      });
+    }
+    this._bindReportButtons(hasNext, onBack, onNext);
+  }
+
+  _bindReportButtons(hasNext, onBack, onNext) {
+    document.getElementById('toggle-obs')?.addEventListener('click', () => {
+      document.getElementById('toggle-obs').classList.toggle('open');
+      document.getElementById('body-obs').classList.toggle('open');
+    });
+    document.getElementById('btn-report-back').addEventListener('click', onBack);
+    if (hasNext) {
+      document.getElementById('btn-report-next')?.addEventListener('click', onNext);
+    }
+    document.getElementById('btn-report-export').addEventListener('click', () => {
+      const notes = document.getElementById('clinician-notes')?.value || '';
+      App.exportSession(notes);
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LEVEL STRATEGIES
+   Each level is a strategy object with run() and generateSequence()
+═══════════════════════════════════════════════════════════════ */
+
+// Fisher-Yates shuffle
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// ── LEVEL 1: Atención Focalizada (Simple RT — Fullscreen, random position) ──
+const LevelFocalizada = {
+  name: 'Focalizada',
+  displayName: 'Atención Focalizada',
+  paradigm: 'SimpleRT',
+  totalTrials: 8,
+  practiceTrials: 3,
+
+  generateSequence(count) {
+    return Array.from({ length: count }, (_, i) => ({
+      id: i + 1,
+      is_target: true,
+      stimulus_type: 'visual_circle',
+      isi: randomBetween(1000, 3000)
+    }));
+  },
+
+  getInstructions(isPractice) {
+    return `
+      <h2>Atención Focalizada</h2>
+      <p>Aparecerá un <span class="highlight">círculo rojo</span> en una posición aleatoria de la pantalla.</p>
+      <p>Toca o haz clic en él <span class="highlight">lo más rápido posible</span> cuando aparezca.</p>
+      <div class="target-demo">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="35" fill="#FF5252"/>
+        </svg>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.85rem">
+        ${isPractice ? '3 ensayos de práctica' : '8 ensayos reales'} ·
+        Responde dentro de 2 segundos
+      </p>
+      <button class="btn btn-primary" id="btn-instruction-start">
+        ${isPractice ? 'Comenzar Práctica' : 'Comenzar Test'}
+      </button>
+    `;
+  },
+
+  _buildFullscreenArea() {
+    // Replace the default stimulus-area with a fullscreen div
+    const gameScreen = document.getElementById('screen-game');
+    const oldArea = document.getElementById('stimulus-area');
+    if (oldArea) oldArea.style.display = 'none';
+
+    let area = document.getElementById('stimulus-area-fs');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 'stimulus-area-fs';
+      area.className = 'stimulus-area-fullscreen';
+      gameScreen.appendChild(area);
+    }
+    area.style.display = 'flex';
+    area.innerHTML = '<span class="floating-fixation">+</span>';
+    return area;
+  },
+
+  _destroyFullscreenArea() {
+    const area = document.getElementById('stimulus-area-fs');
+    if (area) area.remove();
+    const oldArea = document.getElementById('stimulus-area');
+    if (oldArea) oldArea.style.display = '';
+  },
+
+  run(engine, logger, config, isPractice, onComplete) {
+    const area = this._buildFullscreenArea();
+    const count = isPractice ? this.practiceTrials : this.totalTrials;
+    const sequence = this.generateSequence(count);
+    let trialIndex = 0;
+    let stimulusOnset = 0;
+    let responseWindow = null;
+    let omissionTimer = null;
+    let responded = false;
+    let active = false;
+    let circleEl = null;
+
+    const CIRCLE_R = 50; // radius px
+
+    const updateHUD = () => {
+      document.getElementById('hud-trial-counter').textContent =
+        `Ensayo ${trialIndex} / ${count}`;
+    };
+
+    const placeCircleRandom = () => {
+      const W = area.offsetWidth || window.innerWidth;
+      const H = area.offsetHeight || (window.innerHeight - 56);
+      const margin = CIRCLE_R + 10;
+      const x = randomBetween(margin, W - margin);
+      const y = randomBetween(margin, H - margin);
+      return { x, y };
+    };
+
+    const runTrial = () => {
+      if (trialIndex >= count) {
+        onComplete();
+        return;
+      }
+
+      const trial = sequence[trialIndex];
+      responded = false;
+      active = false;
+      updateHUD();
+
+      // Fixation cross centered
+      area.innerHTML = '<span class="floating-fixation">+</span>';
+
+      responseWindow = setTimeout(() => {
+        requestAnimationFrame(() => {
+          const { x, y } = placeCircleRandom();
+          area.innerHTML = '';
+          circleEl = document.createElement('div');
+          circleEl.className = 'floating-circle';
+          circleEl.style.left = x + 'px';
+          circleEl.style.top = y + 'px';
+          circleEl.style.transform = 'translate(-50%, -50%)';
+          area.appendChild(circleEl);
+
+          stimulusOnset = performance.now();
+          active = true;
+
+          if (config.stimulusMode === 'audio' || config.stimulusMode === 'both') {
+            engine.playTone(true);
+          }
+
+          omissionTimer = setTimeout(() => {
+            if (!responded && active) {
+              active = false;
+              if (!isPractice) {
+                logger.log({
+                  level: this.name,
+                  stimulus_type: trial.stimulus_type,
+                  is_target: true,
+                  reaction_time_ms: null,
+                  error_type: 'omission'
+                });
+              }
+              area.classList.add('feedback-error');
+              setTimeout(() => area.classList.remove('feedback-error'), 300);
+              area.innerHTML = '<span class="floating-fixation">+</span>';
+              trialIndex++;
+              setTimeout(runTrial, 400);
+            }
+          }, 2000);
+        });
+      }, trial.isi);
+    };
+
+    const handleResponse = (e) => {
+      if (!active || responded) return;
+
+      const onCircle = circleEl && (e.target === circleEl || circleEl.contains(e.target));
+
+      if (!onCircle) {
+        // Tapped the background instead of the circle — commission error
+        responded = true;
+        active = false;
+        clearTimeout(omissionTimer);
+
+        const rt = performance.now() - stimulusOnset;
+        if (!isPractice) {
+          logger.log({
+            level: this.name,
+            stimulus_type: 'visual_circle',
+            is_target: false,
+            reaction_time_ms: rt,
+            error_type: 'commission'
+          });
+        }
+        area.classList.add('feedback-error');
+        setTimeout(() => area.classList.remove('feedback-error'), 300);
+        area.innerHTML = '<span class="floating-fixation">+</span>';
+        trialIndex++;
+        setTimeout(runTrial, 400);
+        return;
+      }
+
+      // Hit the circle correctly
+      responded = true;
+      active = false;
+      clearTimeout(omissionTimer);
+
+      const rt = performance.now() - stimulusOnset;
+      const isImpulsive = rt < 100;
+
+      if (!isPractice) {
+        logger.log({
+          level: this.name,
+          stimulus_type: 'visual_circle',
+          is_target: true,
+          reaction_time_ms: rt,
+          error_type: isImpulsive ? 'commission' : 'none'
+        });
+      }
+
+      area.classList.add(isImpulsive ? 'feedback-error' : 'feedback-correct');
+      setTimeout(() => {
+        area.classList.remove('feedback-correct', 'feedback-error');
+      }, 300);
+      area.innerHTML = '<span class="floating-fixation">+</span>';
+      trialIndex++;
+      setTimeout(runTrial, 400);
+    };
+
+    area.addEventListener('pointerdown', handleResponse);
+
+    this._cleanup = () => {
+      clearTimeout(responseWindow);
+      clearTimeout(omissionTimer);
+      area.removeEventListener('pointerdown', handleResponse);
+      this._destroyFullscreenArea();
+    };
+
+    updateHUD();
+    runTrial();
+  },
+
+  cleanup() {
+    if (this._cleanup) this._cleanup();
+  }
+};
+
+// ── LEVEL 2: Atención Sostenida (CPT) ────────────────────────
+const LevelSostenida = {
+  name: 'Sostenida',
+  displayName: 'Atención Sostenida',
+  paradigm: 'CPT',
+  totalTrials: 20,
+  practiceTrials: 3,
+  targetLetter: 'X',
+  distractorLetters: ['A', 'B', 'C', 'H', 'O', 'T', 'Y'],
+
+  generateSequence(count, targetRate) {
+    const numTargets = Math.round(count * targetRate);
+    const numDistractors = count - numTargets;
+    const items = [];
+    for (let i = 0; i < numTargets; i++) items.push({ is_target: true, letter: 'X' });
+    for (let i = 0; i < numDistractors; i++) {
+      const letter = this.distractorLetters[i % this.distractorLetters.length];
+      items.push({ is_target: false, letter });
+    }
+    return shuffle(items).map((item, idx) => ({ id: idx + 1, ...item, stimulus_type: 'visual_letter' }));
+  },
+
+  getInstructions(isPractice) {
+    return `
+      <h2>Atención Sostenida</h2>
+      <p>Aparecerán letras una a una en la pantalla.</p>
+      <p>Toca o haz clic <span class="highlight">SOLO cuando veas la letra X</span>.</p>
+      <p>No respondas a ninguna otra letra.</p>
+      <div class="target-demo">
+        <div style="text-align:center">
+          <span style="font-size:3.5rem;font-weight:900;color:var(--primary);font-family:monospace">X</span>
+          <div style="font-size:0.75rem;color:var(--success);margin-top:4px">✓ Toca</div>
+        </div>
+        <div style="text-align:center">
+          <span style="font-size:3.5rem;font-weight:900;color:var(--text-muted);font-family:monospace">A</span>
+          <div style="font-size:0.75rem;color:var(--danger);margin-top:4px">✗ No toques</div>
+        </div>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.85rem">
+        ${isPractice ? '3 ensayos de práctica' : '20 ensayos reales · 30% objetivos'}
+      </p>
+      <button class="btn btn-primary" id="btn-instruction-start">
+        ${isPractice ? 'Comenzar Práctica' : 'Comenzar Test'}
+      </button>
+    `;
+  },
+
+  run(engine, logger, config, isPractice, onComplete) {
+    const area = document.getElementById('stimulus-area');
+    const count = isPractice ? this.practiceTrials : this.totalTrials;
+    const sequence = this.generateSequence(count, 0.3);
+    let trialIndex = 0;
+    let stimulusOnset = 0;
+    let stimulusTimer = null;
+    let omissionTimer = null;
+    let responded = false;
+    let active = false;
+    let currentTrial = null;
+
+    const isiDuration = config.isi || 2000;
+
+    const updateHUD = () => {
+      document.getElementById('hud-trial-counter').textContent =
+        `Ensayo ${trialIndex} / ${count}`;
+    };
+
+    const runTrial = () => {
+      if (trialIndex >= count) {
+        onComplete();
+        return;
+      }
+
+      currentTrial = sequence[trialIndex];
+      responded = false;
+      active = false;
+      updateHUD();
+
+      // Blank / fixation during ISI
+      engine.renderFixation(area);
+
+      stimulusTimer = setTimeout(() => {
+        requestAnimationFrame(() => {
+          const color = currentTrial.is_target ? 'var(--target-color)' : 'var(--text)';
+          engine.renderLetter(area, currentTrial.letter, color);
+          stimulusOnset = performance.now();
+          active = true;
+
+          if (config.stimulusMode === 'audio' || config.stimulusMode === 'both') {
+            engine.playTone(currentTrial.is_target);
+          }
+
+          // Response window = ISI duration
+          omissionTimer = setTimeout(() => {
+            if (active) {
+              active = false;
+              if (currentTrial.is_target && !responded) {
+                // Omission: target not tapped
+                if (!isPractice) {
+                  logger.log({
+                    level: this.name,
+                    stimulus_type: currentTrial.stimulus_type,
+                    is_target: true,
+                    reaction_time_ms: null,
+                    error_type: 'omission'
+                  });
+                }
+                engine.flashFeedback(area, false);
+              } else if (!currentTrial.is_target && !responded) {
+                // Correct rejection (no response to distractor)
+                if (!isPractice) {
+                  logger.log({
+                    level: this.name,
+                    stimulus_type: currentTrial.stimulus_type,
+                    is_target: false,
+                    reaction_time_ms: null,
+                    error_type: 'none'
+                  });
+                }
+              }
+              engine.renderFixation(area);
+              trialIndex++;
+              setTimeout(runTrial, 200);
+            }
+          }, isiDuration);
+        });
+      }, 300); // brief fixation before stimulus
+    };
+
+    const handleResponse = () => {
+      if (!active) return;
+      const rt = performance.now() - stimulusOnset;
+
+      if (!currentTrial.is_target) {
+        // Commission error: tapped distractor
+        responded = true;
+        active = false;
+        clearTimeout(omissionTimer);
+        if (!isPractice) {
+          logger.log({
+            level: this.name,
+            stimulus_type: currentTrial.stimulus_type,
+            is_target: false,
+            reaction_time_ms: rt,
+            error_type: 'commission'
+          });
+        }
+        engine.flashFeedback(area, false);
+        engine.renderFixation(area);
+        trialIndex++;
+        setTimeout(runTrial, 400);
+      } else {
+        // Hit or impulsive
+        responded = true;
+        active = false;
+        clearTimeout(omissionTimer);
+        const isImpulsive = rt < 100;
+        if (!isPractice) {
+          logger.log({
+            level: this.name,
+            stimulus_type: currentTrial.stimulus_type,
+            is_target: true,
+            reaction_time_ms: rt,
+            error_type: isImpulsive ? 'commission' : 'none'
+          });
+        }
+        engine.flashFeedback(area, !isImpulsive);
+        engine.renderFixation(area);
+        trialIndex++;
+        setTimeout(runTrial, 400);
+      }
+    };
+
+    area.addEventListener('pointerdown', handleResponse);
+
+    this._cleanup = () => {
+      clearTimeout(stimulusTimer);
+      clearTimeout(omissionTimer);
+      area.removeEventListener('pointerdown', handleResponse);
+    };
+
+    updateHUD();
+    runTrial();
+  },
+
+  cleanup() {
+    if (this._cleanup) this._cleanup();
+  }
+};
+
+// ── LEVEL 3: Atención Selectiva — Test d2 ────────────────────
+const LevelSelectiva = {
+  name: 'Selectiva',
+  displayName: 'Atención Selectiva',
+  paradigm: 'Test d2',
+  totalTrials: 0, // scored differently
+  practiceTrials: 0,
+
+  // d2 config: 4 rows, 47 items each, 20 seconds per row
+  ROWS: 4,
+  ITEMS_PER_ROW: 47,
+  TIME_PER_ROW_MS: 20000,
+
+  // d2 simplified: only 1 or 2 marks total (no 3 or 4).
+  // Target = 'd' with exactly 2 marks. Distractors = 'd' with 1 mark, or 'p' with 1 or 2 marks.
+  _generateRow(rowIndex) {
+    const items = [];
+    for (let i = 0; i < this.ITEMS_PER_ROW; i++) {
+      const letter = Math.random() < 0.55 ? 'd' : 'p';
+      // Only 1 or 2 marks
+      const totalMarks = Math.random() < 0.5 ? 1 : 2;
+      // Distribute marks: for 2 marks pick one of: (2,0), (0,2), (1,1)
+      let above, below;
+      if (totalMarks === 1) {
+        above = Math.random() < 0.5 ? 1 : 0;
+        below = 1 - above;
+      } else {
+        const dist = randomBetween(0, 2); // 0=(2,0), 1=(1,1), 2=(0,2)
+        above = dist === 0 ? 2 : dist === 1 ? 1 : 0;
+        below = totalMarks - above;
+      }
+      const isTarget = letter === 'd' && totalMarks === 2;
+      items.push({
+        id: rowIndex * this.ITEMS_PER_ROW + i,
+        letter,
+        above,
+        below,
+        totalMarks,
+        is_target: isTarget,
+        marked: false
+      });
+    }
+    return items;
+  },
+
+  getInstructions(isPractice) {
+    return `
+      <h2>Atención Selectiva — Test d2</h2>
+      <p>Verás filas de letras <span class="highlight">'d'</span> y <span class="highlight">'p'</span> con rayas arriba y/o abajo.</p>
+      <p>Marca <span class="highlight">SOLO las 'd' que tengan exactamente 2 rayas</span> (en cualquier posición).</p>
+      <div class="target-demo" style="flex-direction:column;gap:8px">
+        <div style="display:flex;gap:20px;align-items:center;justify-content:center">
+          <div style="text-align:center">
+            <div style="font-size:0.65rem;color:var(--success);letter-spacing:3px">′ ′</div>
+            <div style="font-size:1.4rem;font-weight:900;font-family:monospace;color:var(--success)">d</div>
+            <div style="font-size:0.65rem;color:transparent">′</div>
+            <div style="font-size:0.7rem;color:var(--success);margin-top:2px">✓ 2 arriba</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:0.65rem;color:var(--success);letter-spacing:3px">′</div>
+            <div style="font-size:1.4rem;font-weight:900;font-family:monospace;color:var(--success)">d</div>
+            <div style="font-size:0.65rem;color:var(--success);letter-spacing:3px">′</div>
+            <div style="font-size:0.7rem;color:var(--success);margin-top:2px">✓ 1+1</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:0.65rem;color:var(--success);letter-spacing:3px">&nbsp;</div>
+            <div style="font-size:1.4rem;font-weight:900;font-family:monospace;color:var(--success)">d</div>
+            <div style="font-size:0.65rem;color:var(--success);letter-spacing:3px">′ ′</div>
+            <div style="font-size:0.7rem;color:var(--success);margin-top:2px">✓ 2 abajo</div>
+          </div>
+          <div style="width:1px;height:40px;background:var(--border)"></div>
+          <div style="text-align:center">
+            <div style="font-size:0.65rem;color:var(--text-muted);letter-spacing:3px">′</div>
+            <div style="font-size:1.4rem;font-weight:900;font-family:monospace;color:var(--text-muted)">d</div>
+            <div style="font-size:0.65rem;color:transparent">′</div>
+            <div style="font-size:0.7rem;color:var(--danger);margin-top:2px">✗ solo 1</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:0.65rem;color:var(--text-muted);letter-spacing:3px">′ ′</div>
+            <div style="font-size:1.4rem;font-weight:900;font-family:monospace;color:var(--text-muted)">p</div>
+            <div style="font-size:0.65rem;color:transparent">′</div>
+            <div style="font-size:0.7rem;color:var(--danger);margin-top:2px">✗ es 'p'</div>
+          </div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">Al marcar verás una <strong style="color:var(--primary)">/</strong> sobre el ítem.</p>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.85rem">
+        ${isPractice ? 'Práctica rápida' : `${this.ROWS} filas · ${this.TIME_PER_ROW_MS/1000} segundos por fila`}
+      </p>
+      <button class="btn btn-primary" id="btn-instruction-start">
+        ${isPractice ? 'Entendido, practicar' : 'Comenzar Test'}
+      </button>
+    `;
+  },
+
+  run(engine, logger, config, isPractice, onComplete) {
+    // d2 doesn't use the standard stimulus-area; it builds its own layout
+    const gameScreen = document.getElementById('screen-game');
+    const oldArea = document.getElementById('stimulus-area');
+    if (oldArea) oldArea.style.display = 'none';
+
+    // Build d2 container
+    const d2Wrap = document.createElement('div');
+    d2Wrap.id = 'd2-wrap';
+    d2Wrap.className = 'd2-container';
+    gameScreen.appendChild(d2Wrap);
+
+    const totalRows = isPractice ? 1 : this.ROWS;
+    const timePerRow = isPractice ? 8000 : this.TIME_PER_ROW_MS;
+    const allRows = [];
+    for (let r = 0; r < totalRows; r++) allRows.push(this._generateRow(r));
+
+    let currentRow = 0;
+    let rowTimer = null;
+    let timerInterval = null;
+    let rowStartTime = 0;
+
+    // Stats
+    let totalHits = 0, totalMisses = 0, totalFalseAlarms = 0, totalCorrectRejections = 0;
+
+    const renderTimerBar = () => {
+      const bar = document.getElementById('d2-timer-bar');
+      if (!bar) return;
+      const elapsed = Date.now() - rowStartTime;
+      const remaining = Math.max(0, timePerRow - elapsed);
+      const pct = (remaining / timePerRow) * 100;
+      const secs = Math.ceil(remaining / 1000);
+      const fill = document.getElementById('d2-progress-fill');
+      const val = document.getElementById('d2-timer-value');
+      if (fill) fill.style.width = pct + '%';
+      if (val) val.textContent = secs + 's';
+      if (pct < 25 && fill) fill.style.background = 'var(--danger)';
+    };
+
+    const finishRow = () => {
+      clearTimeout(rowTimer);
+      clearInterval(timerInterval);
+
+      // Score current row
+      const row = allRows[currentRow];
+      row.forEach(item => {
+        if (item.is_target && item.marked) totalHits++;
+        else if (item.is_target && !item.marked) totalMisses++;
+        else if (!item.is_target && item.marked) totalFalseAlarms++;
+        else totalCorrectRejections++;
+      });
+
+      currentRow++;
+      if (currentRow >= totalRows) {
+        // Done
+        if (!isPractice) {
+          // Log summary as single trial record
+          logger.log({
+            level: this.name,
+            stimulus_type: 'd2_test',
+            is_target: true,
+            reaction_time_ms: null,
+            error_type: 'none',
+            d2_hits: totalHits,
+            d2_misses: totalMisses,
+            d2_false_alarms: totalFalseAlarms
+          });
+        }
+        cleanup();
+        onComplete();
+      } else {
+        renderRow(currentRow);
+      }
+    };
+
+    const renderRow = (rowIdx) => {
+      d2Wrap.innerHTML = '';
+
+      // Timer bar
+      const timerBar = document.createElement('div');
+      timerBar.id = 'd2-timer-bar';
+      timerBar.className = 'd2-timer-bar';
+      timerBar.innerHTML = `
+        <span style="font-size:0.8rem;color:var(--text-muted)">Fila ${rowIdx + 1}/${totalRows}</span>
+        <div class="d2-timer-value" id="d2-timer-value">${timePerRow/1000}s</div>
+        <div class="d2-progress-bar"><div class="d2-progress-fill" id="d2-progress-fill" style="width:100%"></div></div>
+      `;
+      d2Wrap.appendChild(timerBar);
+
+      // Score bar: correct / incorrect counters
+      const scoreBar = document.createElement('div');
+      scoreBar.className = 'd2-instructions-bar';
+      scoreBar.innerHTML = `
+        <span>Marca las <strong style="color:var(--primary)">d</strong> con exactamente <strong style="color:var(--primary)">2 rayas</strong></span>
+        <span style="margin-left:auto;display:flex;gap:16px">
+          <span style="color:var(--success)">✓ <strong id="d2-correct-count">0</strong></span>
+          <span style="color:var(--danger)">✗ <strong id="d2-wrong-count">0</strong></span>
+        </span>
+      `;
+      d2Wrap.appendChild(scoreBar);
+
+      // Row items
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'd2-row';
+      const row = allRows[rowIdx];
+
+      const updateScoreBar = () => {
+        const correct = row.filter(i => i.marked && i.is_target).length;
+        const wrong   = row.filter(i => i.marked && !i.is_target).length;
+        const cc = document.getElementById('d2-correct-count');
+        const wc = document.getElementById('d2-wrong-count');
+        if (cc) cc.textContent = correct;
+        if (wc) wc.textContent = wrong;
+      };
+
+      row.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'd2-item';
+        el.dataset.idx = idx;
+
+        // Build dashes display: ′ chars above/below the letter
+        const aboveDashes = '′'.repeat(item.above);
+        const belowDashes = '′'.repeat(item.below);
+
+        el.innerHTML = `
+          <div class="d2-dashes">${aboveDashes || '&nbsp;'}</div>
+          <div class="d2-letter">${item.letter}</div>
+          <div class="d2-dashes">${belowDashes || '&nbsp;'}</div>
+        `;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          item.marked = !item.marked;
+
+          if (item.marked) {
+            // Show diagonal slash overlay
+            el.classList.add('marked');
+            if (!item.is_target) el.classList.add('wrong');
+            // Add slash element if not present
+            if (!el.querySelector('.d2-slash')) {
+              const slash = document.createElement('span');
+              slash.className = 'd2-slash';
+              slash.textContent = '/';
+              el.appendChild(slash);
+            }
+          } else {
+            el.classList.remove('marked', 'wrong');
+            const slash = el.querySelector('.d2-slash');
+            if (slash) slash.remove();
+          }
+
+          updateScoreBar();
+        });
+
+        rowDiv.appendChild(el);
+      });
+
+      d2Wrap.appendChild(rowDiv);
+
+      // Update HUD
+      document.getElementById('hud-trial-counter').textContent =
+        `Fila ${rowIdx + 1} / ${totalRows}`;
+
+      // Start timer
+      rowStartTime = Date.now();
+      timerInterval = setInterval(renderTimerBar, 200);
+      rowTimer = setTimeout(() => {
+        // Reveal all unmarked targets in orange before advancing
+        row.forEach((item, idx) => {
+          if (item.is_target && !item.marked) {
+            const el = rowDiv.children[idx];
+            if (el) {
+              el.style.background = 'rgba(255,193,7,0.2)';
+              el.style.borderColor = 'var(--warning)';
+            }
+          }
+        });
+        // Brief pause so patient sees missed targets, then score
+        setTimeout(finishRow, 600);
+      }, timePerRow);
+    };
+
+    const cleanup = () => {
+      clearTimeout(rowTimer);
+      clearInterval(timerInterval);
+      d2Wrap.remove();
+      if (oldArea) oldArea.style.display = '';
+    };
+
+    this._cleanup = cleanup;
+    renderRow(0);
+  },
+
+  cleanup() {
+    if (this._cleanup) this._cleanup();
+  }
+};
+
+// ── LEVEL 4: Atención Alternante — Trail Making MoCA ─────────
+const LevelAlternante = {
+  name: 'Alternante',
+  displayName: 'Atención Alternante',
+  paradigm: 'Trail Making MoCA',
+  totalTrials: 1,
+  practiceTrials: 0,
+
+  // Sequence: 1 → A → 2 → B → 3 → C → 4 → D → 5 → E
+  SEQUENCE: ['1','A','2','B','3','C','4','D','5','E'],
+
+  getInstructions(isPractice) {
+    return `
+      <h2>Atención Alternante</h2>
+      <p>Verás números y letras distribuidos en la pantalla.</p>
+      <p>Únelos <span class="highlight">alternando número y letra</span> en orden:</p>
+      <div style="margin:20px 0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap">
+        ${['1','A','2','B','3','C','4','D','5','E'].map((s,i) => `
+          <span style="background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem">${s}</span>
+          ${i < 9 ? '<span style="color:var(--primary);font-weight:700">→</span>' : ''}
+        `).join('')}
+      </div>
+      <p style="color:var(--text-muted);font-size:0.85rem">
+        Toca cada nodo en el orden correcto. Los errores se registran pero puedes continuar.
+      </p>
+      <button class="btn btn-primary" id="btn-instruction-start">Comenzar Test</button>
+    `;
+  },
+
+  _randomPositions(count, W, H) {
+    // Place nodes avoiding overlaps, with margin from edges
+    const R = 34; // node radius
+    const margin = R + 20;
+    const positions = [];
+    let attempts = 0;
+    while (positions.length < count && attempts < 2000) {
+      attempts++;
+      const x = randomBetween(margin, W - margin);
+      const y = randomBetween(margin + 60, H - margin - 60); // avoid HUD and bottom hint
+      // Check overlap
+      const ok = positions.every(p => Math.hypot(p.x - x, p.y - y) > R * 2 + 16);
+      if (ok) positions.push({ x, y });
+    }
+    return positions;
+  },
+
+  run(engine, logger, config, isPractice, onComplete) {
+    const gameScreen = document.getElementById('screen-game');
+    const oldArea = document.getElementById('stimulus-area');
+    if (oldArea) oldArea.style.display = 'none';
+
+    const container = document.createElement('div');
+    container.id = 'trail-container';
+    container.className = 'trail-container';
+    gameScreen.appendChild(container);
+
+    const W = container.offsetWidth || window.innerWidth;
+    const H = container.offsetHeight || (window.innerHeight - 56);
+
+    const seq = this.SEQUENCE;
+    const positions = this._randomPositions(seq.length, W, H);
+
+    // SVG for lines
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'trail-svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    container.appendChild(svg);
+
+    // State
+    let nextIdx = 0;
+    let errors = 0;
+    let startTime = performance.now();
+    const nodeEls = [];
+
+    // Bottom instructions only — NO hint showing next expected node
+    const instrBar = document.createElement('div');
+    instrBar.className = 'trail-instructions';
+    instrBar.textContent = 'Une en orden: 1 → A → 2 → B → 3 → C → 4 → D → 5 → E';
+    container.appendChild(instrBar);
+
+    const finishTrail = (completed) => {
+      const totalTime = performance.now() - startTime;
+      if (!isPractice) {
+        logger.log({
+          level: this.name,
+          stimulus_type: 'trail_making',
+          is_target: true,
+          reaction_time_ms: totalTime,
+          error_type: errors === 0 ? 'none' : 'commission',
+          trail_errors: errors,
+          trail_time_ms: totalTime,
+          trail_completed: completed
+        });
+      }
+      setTimeout(() => {
+        cleanup();
+        onComplete();
+      }, completed ? 800 : 200);
+    };
+
+    // Create nodes — ALL are always tappable (no locking)
+    seq.forEach((label, idx) => {
+      const node = document.createElement('div');
+      node.className = 'trail-node';
+      node.style.left = positions[idx].x + 'px';
+      node.style.top = positions[idx].y + 'px';
+      node.textContent = label;
+      node.dataset.idx = idx;
+
+      node.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+
+        if (idx === nextIdx) {
+          // Correct tap
+          node.classList.add('completed');
+          node.classList.remove('active', 'error-node');
+
+          // Draw green line from previous node
+          if (nextIdx > 0) {
+            const prev = positions[nextIdx - 1];
+            const curr = positions[nextIdx];
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', prev.x); line.setAttribute('y1', prev.y);
+            line.setAttribute('x2', curr.x); line.setAttribute('y2', curr.y);
+            line.setAttribute('stroke', '#4CAF50');
+            line.setAttribute('stroke-width', '3');
+            line.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(line);
+          }
+
+          nextIdx++;
+          if (nextIdx >= seq.length) {
+            // All done
+            instrBar.textContent = '¡Completado!';
+            instrBar.style.color = 'var(--success)';
+            finishTrail(true);
+          }
+        } else {
+          // Wrong tap — draw a red line from last correct to this wrong node
+          errors++;
+          node.classList.add('error-node');
+          setTimeout(() => node.classList.remove('error-node'), 600);
+
+          // Draw red error line from last correct position to wrong node
+          if (nextIdx > 0) {
+            const prev = positions[nextIdx - 1];
+            const curr = positions[idx];
+            const errLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            errLine.setAttribute('x1', prev.x); errLine.setAttribute('y1', prev.y);
+            errLine.setAttribute('x2', curr.x); errLine.setAttribute('y2', curr.y);
+            errLine.setAttribute('stroke', '#FF5252');
+            errLine.setAttribute('stroke-width', '2');
+            errLine.setAttribute('stroke-dasharray', '6,4');
+            errLine.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(errLine);
+            // Remove error line after a moment
+            setTimeout(() => errLine.remove(), 800);
+          }
+        }
+      });
+
+      container.appendChild(node);
+      nodeEls.push(node);
+    });
+
+    // Update HUD
+    document.getElementById('hud-trial-counter').textContent = 'Trail Making · 1-A-2-B-3-C-4-D-5-E';
+
+    const cleanup = () => {
+      container.remove();
+      if (oldArea) oldArea.style.display = '';
+    };
+
+    this._cleanup = () => {
+      // If aborted mid-test, still log what we have
+      if (nextIdx > 0 && !isPractice) {
+        const totalTime = performance.now() - startTime;
+        logger.log({
+          level: this.name,
+          stimulus_type: 'trail_making',
+          is_target: true,
+          reaction_time_ms: totalTime,
+          error_type: errors === 0 ? 'none' : 'commission',
+          trail_errors: errors,
+          trail_time_ms: totalTime,
+          trail_completed: false
+        });
+      }
+      cleanup();
+    };
+  },
+
+  cleanup() {
+    if (this._cleanup) this._cleanup();
+  }
+};
+
+// ── LEVEL 5: Atención Dividida — Dual Task ────────────────────
+const LevelDividida = {
+  name: 'Dividida',
+  displayName: 'Atención Dividida',
+  paradigm: 'Dual-Task',
+  totalTrials: 10,
+  practiceTrials: 0,
+
+  getInstructions(isPractice) {
+    return `
+      <h2>Atención Dividida</h2>
+      <p>Esta prueba tiene <span class="highlight">dos tareas simultáneas</span>:</p>
+      <div style="margin:16px 0;display:flex;flex-direction:column;gap:10px;text-align:left">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px">
+          <strong style="color:var(--danger)">Tarea Visual:</strong>
+          <p style="margin-top:4px;font-size:0.9rem;color:var(--text-muted)">
+            Aparecerá un <strong style="color:#FF5252">círculo rojo</strong> junto a formas distractoras (triángulo, cuadrado).
+            Toca <strong>SOLO el círculo rojo</strong>.
+          </p>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px">
+          <strong style="color:var(--primary)">Tarea Auditiva:</strong>
+          <p style="margin-top:4px;font-size:0.9rem;color:var(--text-muted)">
+            Sonará un tono en momentos <strong>aleatorios</strong>, independiente del círculo.
+            <strong>Cuenta mentalmente</strong> cuántas veces suena el tono.
+            Al final te preguntaremos cuántos sonidos escuchaste.
+          </p>
+        </div>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.85rem">10 ensayos · Pantalla completa</p>
+      <button class="btn btn-primary" id="btn-instruction-start">Comenzar Test</button>
+    `;
+  },
+
+  _buildFullscreenArea() {
+    const gameScreen = document.getElementById('screen-game');
+    const oldArea = document.getElementById('stimulus-area');
+    if (oldArea) oldArea.style.display = 'none';
+    let area = document.getElementById('stimulus-area-fs');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 'stimulus-area-fs';
+      area.className = 'stimulus-area-fullscreen';
+      gameScreen.appendChild(area);
+    }
+    area.style.display = 'flex';
+    area.innerHTML = '<span class="floating-fixation">+</span>';
+    return area;
+  },
+
+  _destroyFullscreenArea() {
+    const area = document.getElementById('stimulus-area-fs');
+    if (area) area.remove();
+    const oldArea = document.getElementById('stimulus-area');
+    if (oldArea) oldArea.style.display = '';
+  },
+
+  _renderShape(area, type, x, y, color) {
+    const el = document.createElement('div');
+    el.className = 'dual-shape';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.transform = 'translate(-50%, -50%)';
+
+    if (type === 'triangle') {
+      el.innerHTML = `<svg width="80" height="80" viewBox="0 0 80 80">
+        <polygon points="40,8 72,72 8,72" fill="${color}" opacity="0.85"/>
+      </svg>`;
+    } else if (type === 'square') {
+      el.innerHTML = `<svg width="80" height="80" viewBox="0 0 80 80">
+        <rect x="8" y="8" width="64" height="64" rx="6" fill="${color}" opacity="0.85"/>
+      </svg>`;
+    }
+    area.appendChild(el);
+    return el;
+  },
+
+  run(engine, logger, config, isPractice, onComplete) {
+    const area = this._buildFullscreenArea();
+    const count = this.totalTrials;
+    let trialIndex = 0;
+    let stimulusOnset = 0;
+    let responseWindow = null;
+    let omissionTimer = null;
+    let responded = false;
+    let active = false;
+    let circleEl = null;
+    let toneCount = 0;        // actual tones played (random, independent)
+    let toneTimer = null;     // independent audio timer
+
+    const SHAPE_COLORS = ['#4A9EFF', '#FFC107', '#9C27B0', '#00BCD4'];
+
+    const updateHUD = () => {
+      document.getElementById('hud-trial-counter').textContent =
+        `Ensayo ${trialIndex} / ${count}`;
+    };
+
+    const placeRandom = (W, H, margin) => ({
+      x: randomBetween(margin, W - margin),
+      y: randomBetween(margin, H - margin)
+    });
+
+    const noOverlap = (pos, others, minDist) =>
+      others.every(p => Math.hypot(p.x - pos.x, p.y - pos.y) > minDist);
+
+    // ── Independent audio task: plays tones at random intervals ──
+    // Tones fire every 1.5–4s regardless of visual stimuli
+    const scheduleNextTone = () => {
+      const delay = randomBetween(1500, 4000);
+      toneTimer = setTimeout(() => {
+        toneCount++;
+        engine.playTone(true);
+        scheduleNextTone(); // keep scheduling until test ends
+      }, delay);
+    };
+
+    const runTrial = () => {
+      if (trialIndex >= count) {
+        clearTimeout(toneTimer); // stop audio task
+        askAudioCount();
+        return;
+      }
+
+      responded = false;
+      active = false;
+      updateHUD();
+      area.innerHTML = '<span class="floating-fixation">+</span>';
+
+      responseWindow = setTimeout(() => {
+        requestAnimationFrame(() => {
+          area.innerHTML = '';
+          const W = area.offsetWidth || window.innerWidth;
+          const H = area.offsetHeight || (window.innerHeight - 56);
+          const margin = 60;
+          const placed = [];
+
+          // Place circle (target)
+          let circlePos;
+          let tries = 0;
+          do {
+            circlePos = placeRandom(W, H, margin);
+            tries++;
+          } while (!noOverlap(circlePos, placed, 110) && tries < 100);
+          placed.push(circlePos);
+
+          circleEl = document.createElement('div');
+          circleEl.className = 'floating-circle';
+          circleEl.style.left = circlePos.x + 'px';
+          circleEl.style.top = circlePos.y + 'px';
+          circleEl.style.transform = 'translate(-50%, -50%)';
+          area.appendChild(circleEl);
+
+          // Place 2 distractor shapes
+          const shapeTypes = shuffle(['triangle', 'square']);
+          for (let s = 0; s < 2; s++) {
+            let pos;
+            let t2 = 0;
+            do {
+              pos = placeRandom(W, H, margin);
+              t2++;
+            } while (!noOverlap(pos, placed, 110) && t2 < 100);
+            placed.push(pos);
+            const color = SHAPE_COLORS[s % SHAPE_COLORS.length];
+            this._renderShape(area, shapeTypes[s], pos.x, pos.y, color);
+          }
+
+          stimulusOnset = performance.now();
+          active = true;
+          // NOTE: NO tone here — audio is independent
+
+          omissionTimer = setTimeout(() => {
+            if (!responded && active) {
+              active = false;
+              if (!isPractice) {
+                logger.log({
+                  level: this.name,
+                  stimulus_type: 'dual_task_circle',
+                  is_target: true,
+                  reaction_time_ms: null,
+                  error_type: 'omission'
+                });
+              }
+              area.classList.add('feedback-error');
+              setTimeout(() => area.classList.remove('feedback-error'), 300);
+              area.innerHTML = '<span class="floating-fixation">+</span>';
+              trialIndex++;
+              setTimeout(runTrial, 500);
+            }
+          }, 2500);
+        });
+      }, randomBetween(1200, 2800));
+    };
+
+    const handleResponse = (e) => {
+      if (!active || responded) return;
+      const target = e.target;
+      const onCircle = circleEl && (target === circleEl || circleEl.contains(target));
+      const onDistractor = target.closest ? target.closest('.dual-shape') !== null : false;
+
+      if (!onCircle) {
+        responded = true;
+        active = false;
+        clearTimeout(omissionTimer);
+        const rt = performance.now() - stimulusOnset;
+        if (!isPractice) {
+          logger.log({
+            level: this.name,
+            stimulus_type: onDistractor ? 'dual_task_distractor' : 'dual_task_background',
+            is_target: false,
+            reaction_time_ms: rt,
+            error_type: 'commission'
+          });
+        }
+        area.classList.add('feedback-error');
+        setTimeout(() => area.classList.remove('feedback-error'), 300);
+        area.innerHTML = '<span class="floating-fixation">+</span>';
+        trialIndex++;
+        setTimeout(runTrial, 500);
+        return;
+      }
+
+      // Hit the circle
+      responded = true;
+      active = false;
+      clearTimeout(omissionTimer);
+      const rt = performance.now() - stimulusOnset;
+      const isImpulsive = rt < 100;
+      if (!isPractice) {
+        logger.log({
+          level: this.name,
+          stimulus_type: 'dual_task_circle',
+          is_target: true,
+          reaction_time_ms: rt,
+          error_type: isImpulsive ? 'commission' : 'none'
+        });
+      }
+      area.classList.add(isImpulsive ? 'feedback-error' : 'feedback-correct');
+      setTimeout(() => area.classList.remove('feedback-correct', 'feedback-error'), 300);
+      area.innerHTML = '<span class="floating-fixation">+</span>';
+      trialIndex++;
+      setTimeout(runTrial, 500);
+    };
+
+    area.addEventListener('pointerdown', handleResponse);
+
+    const askAudioCount = () => {
+      area.removeEventListener('pointerdown', handleResponse);
+      this._destroyFullscreenArea();
+
+      const overlay = document.getElementById('audio-count-overlay');
+      const input = document.getElementById('audio-count-input');
+      input.value = '';
+      overlay.style.display = 'flex';
+      setTimeout(() => input.focus(), 100);
+
+      const submitBtn = document.getElementById('btn-audio-count-submit');
+      const handleSubmit = () => {
+        const userAnswer = parseInt(input.value, 10);
+        if (isNaN(userAnswer) || userAnswer < 0) {
+          input.style.borderColor = 'var(--danger)';
+          setTimeout(() => input.style.borderColor = '', 800);
+          return;
+        }
+        overlay.style.display = 'none';
+        submitBtn.removeEventListener('pointerdown', handleSubmit);
+
+        const correct = userAnswer === toneCount;
+        logger.log({
+          level: this.name,
+          stimulus_type: 'audio_count',
+          is_target: true,
+          reaction_time_ms: null,
+          error_type: correct ? 'none' : 'commission',
+          audio_expected: toneCount,
+          audio_reported: userAnswer,
+          audio_correct: correct
+        });
+
+        this._lastAudioResult = { expected: toneCount, reported: userAnswer, correct };
+        onComplete();
+      };
+
+      submitBtn.addEventListener('pointerdown', handleSubmit);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSubmit(); });
+    };
+
+    this._cleanup = () => {
+      clearTimeout(responseWindow);
+      clearTimeout(omissionTimer);
+      clearTimeout(toneTimer);
+      area.removeEventListener('pointerdown', handleResponse);
+      this._destroyFullscreenArea();
+      document.getElementById('audio-count-overlay').style.display = 'none';
+    };
+
+    updateHUD();
+    scheduleNextTone(); // start independent audio task
+    runTrial();
+  },
+
+  cleanup() {
+    if (this._cleanup) this._cleanup();
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   APP CONTROLLER
+   Main application orchestrator
+═══════════════════════════════════════════════════════════════ */
+const App = (() => {
+  // Module instances
+  const engine = new StimulusEngine();
+  const logger = new DataLogger();
+  const stateCtrl = new StateController();
+  const reporter = new ReportGenerator(logger, stateCtrl);
+
+  const LEVELS = {
+    Focalizada: LevelFocalizada,
+    Sostenida: LevelSostenida,
+    Selectiva: LevelSelectiva,
+    Alternante: LevelAlternante,
+    Dividida: LevelDividida
+  };
+
+  let config = {
+    patientId: '',
+    isi: 2000,
+    stimulusMode: 'both',
+    envCondition: 'optimal'
+  };
+
+  let currentLevelId = null;
+
+  // ── Screen navigation ──────────────────────────────────────
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ── Setup screen ───────────────────────────────────────────
+  function initSetup() {
+    document.getElementById('btn-start-setup').addEventListener('pointerdown', () => {
+      const pid = document.getElementById('patient-id').value.trim();
+      if (!pid) {
+        document.getElementById('patient-id').focus();
+        document.getElementById('patient-id').style.borderColor = 'var(--danger)';
+        setTimeout(() => {
+          document.getElementById('patient-id').style.borderColor = '';
+        }, 1500);
+        return;
+      }
+      config.patientId = pid;
+      config.isi = parseInt(document.getElementById('isi-select').value, 10);
+      config.stimulusMode = document.getElementById('stimulus-mode').value;
+      config.envCondition = document.getElementById('env-condition').value;
+
+      engine.ensureAudio();
+      showMenu();
+    });
+  }
+
+  // ── Menu screen ────────────────────────────────────────────
+  function showMenu() {
+    document.getElementById('menu-patient-id').textContent = config.patientId;
+    renderLevelList();
+    showScreen('screen-menu');
+  }
+
+  function renderLevelList() {
+    const list = document.getElementById('level-list');
+    list.innerHTML = '';
+
+    stateCtrl.levels.forEach(level => {
+      const item = document.createElement('div');
+      item.className = `level-item ${level.status}`;
+
+      const iconClass = level.status;
+      const statusLabel = {
+        unlocked: 'Disponible',
+        completed: level.result?.passed ? 'Completado ✓' : 'Completado ✗',
+        locked: 'Bloqueado'
+      }[level.status];
+
+      let resultInfo = '';
+      if (level.result) {
+        const m = level.result.metrics;
+        if (level.id === 'Alternante') {
+          resultInfo = `<span style="font-size:0.75rem;color:var(--text-muted);margin-left:8px">
+            ${(m.meanRT/1000).toFixed(1)}s · ${m.commissions} err</span>`;
+        } else if (level.id === 'Selectiva') {
+          resultInfo = `<span style="font-size:0.75rem;color:var(--text-muted);margin-left:8px">
+            ${m.hitCount} aciertos · ${m.commissions} FA</span>`;
+        } else {
+          resultInfo = `<span style="font-size:0.75rem;color:var(--text-muted);margin-left:8px">
+            μ=${m.meanRT.toFixed(0)}ms · err=${m.errorRate.toFixed(1)}%
+          </span>`;
+        }
+      }
+
+      item.innerHTML = `
+        <div class="level-icon ${iconClass}">${level.icon}</div>
+        <div class="level-info">
+          <h3>${level.name} ${resultInfo}</h3>
+          <p>${level.description}</p>
+        </div>
+        <span class="level-status ${level.status}">${statusLabel}</span>
+      `;
+
+      if (level.status === 'unlocked' || level.status === 'completed') {
+        item.addEventListener('pointerdown', () => startLevel(level.id));
+      }
+
+      list.appendChild(item);
+    });
+  }
+
+  // ── Level execution ────────────────────────────────────────
+  function startLevel(levelId) {
+    if (!stateCtrl.canAccess(levelId)) return;
+    currentLevelId = levelId;
+    const strategy = LEVELS[levelId];
+
+    showScreen('screen-game');
+    document.getElementById('hud-level-name').textContent = strategy.displayName;
+    document.getElementById('hud-mode-badge').textContent = 'TEST';
+    document.getElementById('hud-mode-badge').className = 'hud-mode test';
+
+    // Ensure AudioContext is created and running (must be called from user gesture chain)
+    engine.ensureAudio().then(() => {
+      _startLevelFlow(levelId, strategy);
+    });
+  }
+
+  function _startLevelFlow(levelId, strategy) {
+    // Levels with no practice phase (d2, Trail Making, Dual Task)
+    const noPractice = ['Selectiva', 'Alternante', 'Dividida'];
+
+    if (noPractice.includes(levelId)) {
+      showInstructions(strategy, false, () => {
+        runCountdown(() => {
+          document.getElementById('hud-mode-badge').textContent = 'TEST';
+          document.getElementById('hud-mode-badge').className = 'hud-mode test';
+          runRealTest(strategy);
+        });
+      });
+    } else {
+      // Standard flow: practice → real test
+      document.getElementById('hud-mode-badge').textContent = 'PRÁCTICA';
+      document.getElementById('hud-mode-badge').className = 'hud-mode practice';
+      showInstructions(strategy, true, () => {
+        runCountdown(() => {
+          runPractice(strategy, () => {
+            showInstructions(strategy, false, () => {
+              runCountdown(() => {
+                document.getElementById('hud-mode-badge').textContent = 'TEST';
+                document.getElementById('hud-mode-badge').className = 'hud-mode test';
+                runRealTest(strategy);
+              });
+            });
+          });
+        });
+      });
+    }
+  }
+
+  function showInstructions(strategy, isPractice, onStart) {
+    const overlay = document.getElementById('instruction-overlay');
+    const card = document.getElementById('instruction-card');
+    card.innerHTML = strategy.getInstructions(isPractice);
+    overlay.style.display = 'flex';
+
+    document.getElementById('btn-instruction-start').addEventListener('pointerdown', () => {
+      overlay.style.display = 'none';
+      onStart();
+    }, { once: true });
+  }
+
+  function runCountdown(onDone) {
+    const overlay = document.getElementById('countdown-overlay');
+    const numEl = document.getElementById('countdown-number');
+    overlay.style.display = 'flex';
+    let count = 3;
+
+    const tick = () => {
+      if (count <= 0) {
+        numEl.textContent = '¡Ya!';
+        numEl.classList.remove('countdown-number');
+        void numEl.offsetWidth;
+        numEl.classList.add('countdown-number');
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          onDone();
+        }, 600);
+        return;
+      }
+      numEl.textContent = count;
+      // Re-trigger animation
+      numEl.classList.remove('countdown-number');
+      void numEl.offsetWidth;
+      numEl.classList.add('countdown-number');
+      count--;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  function runPractice(strategy, onDone) {
+    document.getElementById('hud-mode-badge').textContent = 'PRÁCTICA';
+    document.getElementById('hud-mode-badge').className = 'hud-mode practice';
+    strategy.run(engine, logger, config, true, () => {
+      strategy.cleanup && strategy.cleanup();
+      onDone();
+    });
+  }
+
+  function runRealTest(strategy) {
+    document.getElementById('hud-mode-badge').textContent = 'TEST';
+    document.getElementById('hud-mode-badge').className = 'hud-mode test';
+    strategy.run(engine, logger, config, false, () => {
+      strategy.cleanup && strategy.cleanup();
+      finishLevel(strategy.name);
+    });
+  }
+
+  function finishLevel(levelId) {
+    const trials = logger.getTrialsForLevel(levelId);
+    let metrics;
+
+    // Special scoring for non-standard levels
+    if (levelId === 'Selectiva') {
+      const d2Trial = trials.find(t => t.stimulus_type === 'd2_test') || {};
+      const fa = d2Trial.d2_false_alarms || 0;
+      const misses = d2Trial.d2_misses || 0;
+      const passed = fa <= 10 && misses <= 15;
+      metrics = { errorRate: passed ? 0 : 100, meanRT: 0, stddevRT: 0, omissions: misses, commissions: fa, hitCount: d2Trial.d2_hits || 0, rts: [] };
+    } else if (levelId === 'Alternante') {
+      const trailTrial = trials.find(t => t.stimulus_type === 'trail_making') || {};
+      const errors = trailTrial.trail_errors !== undefined ? trailTrial.trail_errors : 0;
+      const passed = errors <= 2 && trailTrial.trail_completed !== false;
+      metrics = { errorRate: passed ? 0 : 100, meanRT: trailTrial.trail_time_ms || 0, stddevRT: 0, omissions: 0, commissions: errors, hitCount: passed ? 1 : 0, rts: [] };
+    } else if (levelId === 'Dividida') {
+      const audioTrial = trials.find(t => t.stimulus_type === 'audio_count') || {};
+      const visualTrials = trials.filter(t => t.stimulus_type === 'dual_task_circle' || t.stimulus_type === 'dual_task_distractor' || t.stimulus_type === 'dual_task_background');
+      const vm = MetricsModule.compute(visualTrials);
+      const audioCorrect = audioTrial.audio_correct;
+      const passed = audioCorrect && vm.errorRate <= 40;
+      metrics = { errorRate: passed ? 0 : 100, meanRT: vm.meanRT, stddevRT: vm.stddevRT, omissions: vm.omissions, commissions: vm.commissions, hitCount: vm.hitCount, rts: vm.rts };
+    } else {
+      metrics = MetricsModule.compute(trials);
+    }
+
+    stateCtrl.setResult(levelId, metrics);
+
+    showScreen('screen-report');
+    reporter.render(
+      levelId,
+      config,
+      () => showMenu(),
+      () => {
+        const nextLevel = stateCtrl.levels.find(l => l.status === 'unlocked');
+        if (nextLevel) startLevel(nextLevel.id);
+        else showMenu();
+      }
+    );
+  }
+
+  // ── Export ─────────────────────────────────────────────────
+  function exportSession(clinicianNotes) {
+    const data = logger.exportSession(config);
+    data.clinician_notes = clinicianNotes || '';
+    data.level_results = stateCtrl.levels.map(l => ({
+      level: l.id,
+      status: l.status,
+      passed: l.result ? l.result.passed : null,
+      metrics: l.result ? l.result.metrics : null
+    }));
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `TEST_${config.patientId}_${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ── Menu button handlers ───────────────────────────────────
+  function initMenuButtons() {
+    document.getElementById('btn-menu-back').addEventListener('pointerdown', () => {
+      showScreen('screen-setup');
+    });
+    document.getElementById('btn-export-session').addEventListener('pointerdown', () => {
+      exportSession('');
+    });
+  }
+
+  // ── Init ───────────────────────────────────────────────────
+  function init() {
+    initSetup();
+    initMenuButtons();
+  }
+
+  return { init, exportSession, showMenu };
+})();
+
+// Bootstrap
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
